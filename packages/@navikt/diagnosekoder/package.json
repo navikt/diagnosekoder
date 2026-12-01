@@ -24,12 +24,12 @@
   "scripts": {
     "clean": "rm -rf ./lib/*",
     "rollup:cjs": "rollup --config rollup.config.mjs",
-    "build": "npm run clean && tsc -p tsconfig.build.json && npm run rollup:cjs",
+    "build": "pnpm run clean && tsc -p tsconfig.build.json && pnpm run rollup:cjs",
     "test": "tsc -p tsconfig.json && NODE_NO_WARNINGS=1 node lib/tests/test.js"
   },
   "devDependencies": {
     "@rollup/plugin-json": "^6.1.0",
-    "rollup": "^4.69.2",
+    "rollup": "^4.69.1",
     "typescript": "^7.0.2"
   }
 }

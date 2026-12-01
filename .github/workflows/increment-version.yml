@@ -28,10 +28,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
-          cache: 'npm'
+          cache: 'pnpm'
           registry-url: "https://npm.pkg.github.com"
           scope: "@navikt"
       - uses: actions/setup-java@v6
@@ -41,11 +42,13 @@ jobs:
 
       - name: Set new minor version in javascript package
         if: github.event.inputs.version-increment == 'year' && github.event.inputs.year != ''
-        run: npm version "$NEW_YEAR_VERSION" --workspace=@navikt/diagnosekoder
+        working-directory: packages/@navikt/diagnosekoder
+        run: npm version "$NEW_YEAR_VERSION" --no-git-tag-version
 
       - name: Increment patch version in javascript package
         if: github.event.inputs.version-increment == 'patch'
-        run: npm version patch --workspace=@navikt/diagnosekoder
+        working-directory: packages/@navikt/diagnosekoder
+        run: npm version patch --no-git-tag-version
 
       - name: Set new minor version in java package
         uses: gradle/actions/setup-gradle@v6
@@ -59,7 +62,8 @@ jobs:
         run: ./gradlew incrementVersion
 
       # Test packages after version increment
-      - run: npm run test --workspace=@navikt/diagnosekoder
+      - run: pnpm install --frozen-lockfile --filter @navikt/diagnosekoder
+      - run: pnpm --filter @navikt/diagnosekoder run test
 
       - name: Test java package
         run: ./gradlew test

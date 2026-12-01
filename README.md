@@ -27,7 +27,7 @@ yarn add @navikt/diagnosekoder
 eller
 
 ```
-npm install @navikt/diagnosekoder
+pnpm add @navikt/diagnosekoder
 ```
 
 Etter installasjon kan diagnosekoder importeres og brukes slik:
@@ -86,15 +86,15 @@ Hvis man ikke vil gjøre det via github actions kan nye koder og versjonsoppdate
 2. Oppdater urler i _/configs/_ katalogen
 3. Kjør kodegenerator og test resultatet
    ```shell
-   npm install --workspaces && 
-   npm run build --workspace=@navikt/diagnosekoder &&
-   npm run generate --workspace=diagnosekode-generator &&
-   npm run test --workspace=@navikt/diagnosekoder &&
+   pnpm install && 
+   pnpm --filter @navikt/diagnosekoder run build &&
+   pnpm --filter diagnosekode-generator run generate &&
+   pnpm --filter @navikt/diagnosekoder run test &&
    cd java/diagnosekoder &&
    ./gradlew test &&
    cd ../..
    ```
-4. Oppdater versjon på @navikt/diagnosekoder npm pakke med `npm version` viss ny versjon skal publiseres.
+4. Oppdater versjon på @navikt/diagnosekoder npm pakke med `npm version <versjon> --no-git-tag-version` i _packages/@navikt/diagnosekoder_ viss ny versjon skal publiseres.
 5. Oppdater versjon på no.nav.helse.diagnosekoder kotlin pakke viss ny versjon skal publiseres.
 6. Commit og push endringer.
 

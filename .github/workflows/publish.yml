@@ -13,19 +13,20 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
-          cache: 'npm'
+          cache: 'pnpm'
           registry-url: "https://npm.pkg.github.com"
           scope: "@navikt"
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
-      - run: npm ci --workspace=@navikt/diagnosekoder
-      - run: npm run test --workspace=@navikt/diagnosekoder
-      - run: npm run build --workspace=@navikt/diagnosekoder
+      - run: pnpm install --frozen-lockfile --filter @navikt/diagnosekoder
+      - run: pnpm --filter @navikt/diagnosekoder run test
+      - run: pnpm --filter @navikt/diagnosekoder run build
 
       - name: Setup gradle
         uses: gradle/actions/setup-gradle@v6
@@ -36,7 +37,8 @@ jobs:
       - name: Publish javascript to GitHub Packages
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm publish --workspace=@navikt/diagnosekoder
+        working-directory: packages/@navikt/diagnosekoder
+        run: npm publish
 
       - name: Publish java to GitHub Packages
         env:
@@ -54,14 +56,16 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
-          cache: 'npm'
+          cache: 'pnpm'
           registry-url: "https://registry.npmjs.org"
           scope: "@navikt"
-      - run: npm ci --workspace=@navikt/diagnosekoder
-      - run: npm run test --workspace=@navikt/diagnosekoder
-      - run: npm run build --workspace=@navikt/diagnosekoder
+      - run: pnpm install --frozen-lockfile --filter @navikt/diagnosekoder
+      - run: pnpm --filter @navikt/diagnosekoder run test
+      - run: pnpm --filter @navikt/diagnosekoder run build
       - name: Publish javascript to npmjs.org
-        run: npm publish --workspace=@navikt/diagnosekoder --access public
+        working-directory: packages/@navikt/diagnosekoder
+        run: npm publish --access public

@@ -21,10 +21,11 @@ jobs:
       contents: write # Required for committing generated codes to the repo.
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
-          cache: 'npm'
+          cache: 'pnpm'
           registry-url: "https://npm.pkg.github.com"
           scope: "@navikt"
       - uses: actions/setup-java@v6
@@ -37,14 +38,14 @@ jobs:
         run: echo "${{ github.event.inputs.valid-after }}" > valid-after.txt
         working-directory: ./configs
       - name: Install dependencies
-        run: npm ci --workspaces
-      - run: npm run build --workspace=@navikt/diagnosekoder # Because diagnosekode-generator depends on this
+        run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @navikt/diagnosekoder run build # Because diagnosekode-generator depends on this
       - name: Generate
-        run: npm run generate --workspace=diagnosekode-generator
+        run: pnpm --filter diagnosekode-generator run generate
 
         # Test generated diagnosekoder
       - name: Test javascript package
-        run: npm run test --workspace=@navikt/diagnosekoder
+        run: pnpm --filter @navikt/diagnosekoder run test
 
       - name: Setup gradle
         uses: gradle/actions/setup-gradle@v6

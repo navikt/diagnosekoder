@@ -8,7 +8,7 @@
   "private": true,
   "scripts": {
     "check": "tsc --noEmit",
-    "generate": "npm run check && node src/index.ts",
+    "generate": "pnpm run check && node src/index.ts",
     "test": "node src/tests/tests.ts"
   },
   "keywords": [
@@ -23,7 +23,7 @@
     "lib": "lib"
   },
   "dependencies": {
-    "@navikt/diagnosekoder": "^1.3.0"
+    "@navikt/diagnosekoder": "workspace:^"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
