@@ -4,9 +4,6 @@ concurrency:
   group: generate
   cancel-in-progress: true
 on:
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
     inputs:
       valid-after:
@@ -65,12 +62,4 @@ jobs:
           git config --global user.name "$GIT_USER_NAME"
           git diff --quiet || (git add -A && git commit -m "new diagnosekoder generated")
           git push
-
-  sif-code-scan:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: navikt/sif-gha-workflows/.github/actions/sif-code-scan@97a944ba12c0db588a29cfeed8a7dcb22e087d3f # v1.0.1
 
