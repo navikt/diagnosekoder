@@ -1,10 +1,10 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-val kotlinVersion = "2.2.21"
-val jacksonVersion = "2.19.4"
+val kotlinVersion = "2.4.21"
+val jacksonVersion = "2.23.0"
 
 plugins {
-    kotlin("jvm") version "2.2.21"
+    kotlin("jvm") version "2.4.21"
     id("maven-publish")
 }
 
