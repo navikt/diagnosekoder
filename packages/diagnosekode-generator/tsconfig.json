@@ -8,9 +8,9 @@
         "rewriteRelativeImportExtensions": true,
         "verbatimModuleSyntax": true,
         "erasableSyntaxOnly": true,
-        "baseUrl": "./",
         "outDir": "./lib",
-        "rootDir": "./src"
+        "rootDir": "./src",
+        "types": ["node"]
     },
     "include": [
         "./src"

@@ -16,3 +16,21 @@ updates:
       day: 'monday'
     open-pull-requests-limit: 20
     registries: '*'
+
+  - package-ecosystem: gradle
+    cooldown:
+      default-days: 30
+    directory: '/java/diagnosekoder'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+    open-pull-requests-limit: 20
+
+  - package-ecosystem: github-actions
+    cooldown:
+      default-days: 30
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+    open-pull-requests-limit: 20
