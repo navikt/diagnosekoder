@@ -6,8 +6,5 @@
   "peerDependencies": {
     "typescript": "^7.0.0"
   },
-  "workspaces": [
-    "packages/diagnosekode-generator",
-    "packages/@navikt/diagnosekoder"
-  ]
+  "packageManager": "pnpm@12.25.1"
 }

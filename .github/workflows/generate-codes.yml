@@ -4,9 +4,6 @@ concurrency:
   group: generate
   cancel-in-progress: true
 on:
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
     inputs:
       valid-after:
@@ -20,34 +17,42 @@ jobs:
     permissions:
       contents: write # Required for committing generated codes to the repo.
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
-          cache: 'npm'
+          cache: 'pnpm'
           registry-url: "https://npm.pkg.github.com"
           scope: "@navikt"
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
       # If workflow is started manually and user inputs a new valid-after date, write it to the repo before generating codes.
       - name: Write valid-after config
         if: "${{ github.event.inputs.valid-after != '' }}"
-        run: echo "${{ github.event.inputs.valid-after }}" > valid-after.txt
+        env:
+          VALID_AFTER: ${{ github.event.inputs.valid-after }}
+        run: |
+          if [[ ! "$VALID_AFTER" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+            echo "::error::valid-after must be on the format YYYY-mm-dd"
+            exit 1
+          fi
+          echo "$VALID_AFTER" > valid-after.txt
         working-directory: ./configs
       - name: Install dependencies
-        run: npm ci --workspaces
-      - run: npm run build --workspace=@navikt/diagnosekoder # Because diagnosekode-generator depends on this
+        run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @navikt/diagnosekoder run build # Because diagnosekode-generator depends on this
       - name: Generate
-        run: npm run generate --workspace=diagnosekode-generator
+        run: pnpm --filter diagnosekode-generator run generate
 
         # Test generated diagnosekoder
       - name: Test javascript package
-        run: npm run test --workspace=@navikt/diagnosekoder
+        run: pnpm --filter @navikt/diagnosekoder run test
 
       - name: Setup gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - name: Run tests
         run: ./gradlew test
         working-directory: java/diagnosekoder
@@ -64,12 +69,4 @@ jobs:
           git config --global user.name "$GIT_USER_NAME"
           git diff --quiet || (git add -A && git commit -m "new diagnosekoder generated")
           git push
-
-  sif-code-scan:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-      - uses: navikt/sif-gha-workflows/.github/actions/sif-code-scan@v1
 

@@ -12,23 +12,24 @@ jobs:
       packages: write
       contents: read
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
-          cache: 'npm'
+          cache: 'pnpm'
           registry-url: "https://npm.pkg.github.com"
           scope: "@navikt"
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
-      - run: npm ci --workspace=@navikt/diagnosekoder
-      - run: npm run test --workspace=@navikt/diagnosekoder
-      - run: npm run build --workspace=@navikt/diagnosekoder
+      - run: pnpm install --frozen-lockfile --filter @navikt/diagnosekoder
+      - run: pnpm --filter @navikt/diagnosekoder run test
+      - run: pnpm --filter @navikt/diagnosekoder run build
 
       - name: Setup gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - name: Test java package
         working-directory: java/diagnosekoder
         run: ./gradlew test
@@ -36,7 +37,8 @@ jobs:
       - name: Publish javascript to GitHub Packages
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm publish --workspace=@navikt/diagnosekoder
+        working-directory: packages/@navikt/diagnosekoder
+        run: npm publish
 
       - name: Publish java to GitHub Packages
         env:
@@ -53,15 +55,17 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
-          cache: 'npm'
+          cache: 'pnpm'
           registry-url: "https://registry.npmjs.org"
           scope: "@navikt"
-      - run: npm ci --workspace=@navikt/diagnosekoder
-      - run: npm run test --workspace=@navikt/diagnosekoder
-      - run: npm run build --workspace=@navikt/diagnosekoder
+      - run: pnpm install --frozen-lockfile --filter @navikt/diagnosekoder
+      - run: pnpm --filter @navikt/diagnosekoder run test
+      - run: pnpm --filter @navikt/diagnosekoder run build
       - name: Publish javascript to npmjs.org
-        run: npm publish --workspace=@navikt/diagnosekoder --access public
+        working-directory: packages/@navikt/diagnosekoder
+        run: npm publish --access public

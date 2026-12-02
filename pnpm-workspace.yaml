@@ -1,0 +1,3 @@
+packages:
+  - packages/diagnosekode-generator
+  - packages/@navikt/diagnosekoder
